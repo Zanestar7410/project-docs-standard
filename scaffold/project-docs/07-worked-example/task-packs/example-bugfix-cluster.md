@@ -2,19 +2,35 @@
 
 ## Metadata
 
-- Status: active
+- Status: completed
+- Validity: needs-review
 - Last Updated: 2026-04-13
 - Owner: project-docs-standard-example
-- Scope: Demonstrate a bounded task-pack with status, evidence, and next actions
+- Scope: Check whether new threads reach current state before task details.
+
+## Acceptance Criteria
+
+- Both default and restart routes must reach workflow current state before task details (DEC-001).
 
 ## Current Status
 
-- The worked example is complete and ready to be used as a reference.
+- The default route passed review. The earlier check did not cover the revised task-pack restart route.
+
+## Depends On
+
+- Ref: project-docs/07-worked-example/decision-log.md#DEC-001
+- Ref: project-docs/00-system-overview/reading-paths.md
+
+## Verified By
+
+- Ref: project-docs/07-worked-example/root-causes.md#RC-001
+  Target: project-docs/README.md
+  Method: Inspect the default reading order for current state before task details.
+  Result: pass
 
 ## Confirmed Facts
 
-- The package needed stronger template schemas and maintenance support.
-- The assessment identified operational gaps rather than conceptual flaws.
+- The default route lists workflow current state before the relevant task-pack.
 
 ## Decisions
 
@@ -26,16 +42,15 @@
 
 ## Open Questions
 
-- None.
+- Does the revised restart route also follow DEC-001?
 
 ## Next Actions
 
-- Copy the structure of this task-pack when creating a real one in another project.
+- Check the restart route against DEC-001 and record the result before closing this review.
 
 ## Relevant Files
 
-- `project-docs-standard-assessment.md`
-- `standards/project-docs-standard.md`
+- `project-docs/00-system-overview/reading-paths.md`
 
 ## Source Handoffs
 

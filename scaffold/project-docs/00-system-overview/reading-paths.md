@@ -23,9 +23,10 @@ Give a future thread a fast route to the right subset of docs.
 
 ### If you need to resume task-pack `<task-pack-name>`
 
-1. `project-docs/<workflow>/task-packs/<task-pack>.md`
-2. `project-docs/<workflow>/decision-log.md`
-3. `project-docs/<workflow>/root-causes.md`
+1. `project-docs/<workflow>/current-state.md`
+2. `project-docs/<workflow>/task-packs/<task-pack>.md`
+3. `project-docs/<workflow>/decision-log.md`
+4. `project-docs/<workflow>/root-causes.md`
 
 ### If you need raw thread history
 

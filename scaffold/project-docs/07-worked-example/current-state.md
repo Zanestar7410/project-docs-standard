@@ -10,7 +10,7 @@
 ## Active Task Packs
 
 - `example-bugfix-cluster`
-  - one example repair cluster remains active for demonstration
+  - default route verified, restart route pending review
 
 ## Recent Updates
 
@@ -27,7 +27,7 @@
 
 ## Next Actions
 
-- Use this workflow as a formatting reference when instantiating a new project.
+- [Review] [Example bugfix cluster](task-packs/example-bugfix-cluster.md) — check restart order against DEC-001.
 
 ## Source Handoffs
 

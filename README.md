@@ -78,6 +78,16 @@ Expected behavior:
 - the raw scaffold should fail validation until it is instantiated
 - an adopted and cleaned `project-docs/` tree should pass
 
+## Check Recorded Dependencies
+
+For projects with task-packs, run the read-only checker from this package on restart, after important changes and before delivery. It uses Python 3.10+ and the standard library. Git is needed only for Git pins.
+
+```bash
+python -X utf8 -B scripts/check_project_state.py /path/to/target/project-docs
+```
+
+Add `--format json` for the versioned report and current SHA-256 fingerprints. The reserved `07-worked-example` is skipped unless you add `--include-example`. Exit 0 means no review triggers, 1 means review needed, 2 means a usage or scan error. Inspect unknowns even on exit 0. See [field format and limitations](standards/project-docs-standard.md#read-only-state-checks).
+
 ## Execution Prompt For New Threads
 
 If you want a new Codex/Claude thread to instantiate project docs for another project, use:

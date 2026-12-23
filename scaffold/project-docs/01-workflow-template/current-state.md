@@ -19,6 +19,7 @@
 ## Stable Facts
 
 - replace with stable facts relevant to current work
+<!-- Optional comparison bullets: Accepted Baseline, Current Candidate, Selection Criterion. Use distinct immutable IDs for the first two. -->
 
 ## Open Questions
 

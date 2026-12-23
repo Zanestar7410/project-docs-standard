@@ -262,6 +262,7 @@ Instead, any new thread may begin with a lightweight **controller pass**:
 - read `AGENTS.md`
 - read `project-docs/`
 - inspect key code, outputs, and artifacts
+- check the relevant task-pack's inputs and evidence before relying on its results
 - determine current state
 - decide whether to execute directly or split work further
 
@@ -399,6 +400,94 @@ If `current-state.md` is older than the workflow's expected review window, treat
 - active task-packs
 - recent raw handoffs
 - recent compact reports
+
+## Dependency and Verification Rule
+
+For results that other work will reuse, record direct references once in the owning task-pack.
+Add only the sections that apply. Existing packs need no backfill.
+An omitted section means nothing was recorded. It gives no assurance of validity.
+
+### Scope and acceptance
+
+- At scoping, preserve hard requirements that could be lost across threads under optional `## Acceptance Criteria`. Use one testable bullet per condition or link to its authoritative source. Reuse workflow rules by reference.
+- Before acceptance and delivery, match each applicable condition to evidence for the actual deliverable. Identify gaps in `Next Actions`. A changed requirement triggers review of affected results even if their files are unchanged.
+- In task-pack metadata, `Status` tracks work progress. Optional `Validity: needs-review` flags unresolved reliance on a result, including after completion. Absence of the flag never implies approval. Read legacy `Status: needs-review` as a review flag. Restore progress only when known, without guessing or bulk migration.
+
+### Task-pack reference format
+
+Use the exact headings and field names below. Each `- Ref:` starts a record.
+Indent its remaining fields by two spaces. Keep each value on one line.
+
+```markdown
+## Depends On
+
+- Ref: results/table-2.csv
+  Revision: run:042
+- Ref: project-docs/01-analysis/decision-log.md#DEC-003
+
+## Verified By
+
+- Ref: reviews/abstract.md
+  Revision: review:17
+  Target: report/abstract.md
+  Target Revision: git:4bc72ea
+  Method: Compare the abstract with Table 2 and its population definition.
+  Result: pass
+```
+
+- `Depends On` identifies inputs that could change the result. Keep navigation hints in `Relevant Files`.
+- `Verified By` identifies evidence for acceptance. Include `Method` and `Result` (`pass`, `fail`, or `inconclusive`) per check. Link existing verification records where possible. Keep planned checks in `Next Actions`.
+- Use repository-relative paths with `/`, optionally followed by `#` and an exact entry ID. Use the full path of a task-pack for its whole deliverable or the specific artifact path for one output. Use a stable URI for external records.
+- `Revision` is optional and applies to the preceding reference. Use an existing immutable `kind:id` such as `git:<commit>` or `run:<id>` when available. Omit unknown versions. Never substitute HEAD for uncommitted content.
+- In `Verified By`, optional `Target` uses the same locator format as `Ref` for the item checked. `Target Revision` uses the same version format as `Revision` and requires `Target`. Use one record per target when a check covers several versions or outputs. Reuse the evidence reference.
+- Compare the target actually being accepted with the checked version. If the version is missing or different, establish applicability from the evidence or recheck before relying on a pass.
+
+### Comparing candidates
+
+Only when comparing alternatives, use these optional bullets under workflow `current-state.md` → `Stable Facts`.
+
+```markdown
+- Accepted Baseline: run:042
+- Current Candidate: run:057
+- Selection Criterion: Lowest final optimality gap under the same evaluation budget.
+```
+
+Use distinct immutable references. Keep the accepted baseline in use while valid. Promote a candidate only after it meets the acceptance criteria and wins under the agreed comparison rule. Clear the candidate when the comparison closes. If the baseline loses support, flag it for review without promoting an unverified candidate.
+
+### Independent review before acceptance
+
+When independent review is required, use a reviewer who has not seen the candidate. After submission and before acceptance, give them only original requirements, evaluation criteria and necessary source inputs. Defer solution-bearing summaries and handoffs.
+
+1. Derive and record the expected result or testable properties in the review evidence before opening the candidate.
+2. Inspect the exact target version. Record the observed result, comparison method, discrepancies and verdict in the same evidence.
+3. Link the evidence under `Verified By`. A self-check or prior exposure cannot satisfy an independent review requirement. Keep that requirement open if no independent reviewer is available.
+
+### Reviewing changes
+
+1. On restart and before delivery, check the references in scope against the versions actually used and confirm the evidence still supports the result. Inspect unversioned inputs directly. A recent update date alone cannot establish validity.
+2. When an input changes or evidence becomes invalid, search both sections for its path and relevant entries. Check input changes for their effect on the result. For lost evidence, check whether independent evidence still satisfies the acceptance criteria. A historical `pass` alone cannot justify acceptance.
+3. Follow affected outputs and task-pack references downstream across workflows, including completed packs. Stop at unaffected results. Derive consumers from forward references without maintaining reverse lists.
+4. For unresolved impact, add `Validity: needs-review` without changing progress. Name the affected result and reason in `Current Status`. Qualify affected facts and link the pack once under the workflow's `current-state.md` → `Next Actions`. Keep unrelated work moving.
+5. Before accepting the affected result, confirm it still holds or repeat the necessary checks. Record the outcome and refresh only verified references. Remove the flag and reminder once all review issues for that pack are resolved. Reassess downstream results separately.
+
+### Read-only state checks
+
+The scaffold validator checks structure. For an adopted tree with task-packs, run the separate state checker from this package using Python 3.10+.
+
+```bash
+python -X utf8 -B scripts/check_project_state.py /path/to/target/project-docs
+python -X utf8 -B scripts/check_project_state.py /path/to/target/project-docs --format json
+```
+
+The checker reads `<workflow>/task-packs/*.md` using the exact field format above. The reserved `07-worked-example` is excluded unless you pass `--include-example` (Python keyword `include_example=True`). Paths start at the parent of `project-docs`. Use the same spelling and case everywhere. An entry fragment matches an exact Markdown heading, including its body through the next heading of equal or higher rank. A whole-file pin covers every entry.
+
+- Use `git:<commit>` for locally available commits or `sha256:<64 hex digits>` for file or entry bytes. The working copy includes uncommitted changes. Byte comparisons include line endings and ignore Git clean filters. After checking the actual content, the JSON check's `current` value can serve as a SHA-256 pin. Never refresh pins merely to clear a warning.
+- Missing files or entries, invalid records, changed content, failed or inconclusive evidence, and explicit review flags seed the review list. Missing pins or targets, unavailable Git history, opaque IDs such as `run:042`, and external URIs are reported as unknown. Resolve them separately. No remote lookup is required.
+- A reference to a pack consumes its whole result. To consume only one output, cite its exact artifact path. A check's `Target` identifies that output by default. When only one output depends on an input, add optional `  For: results/a.csv` beneath that input's `- Ref:`. The same field can override the affected output of a check. Repeat records for distinct outputs. Unscoped issues, including manual pack flags, affect all outputs identified by `For` or `Target`. The checker cannot infer ownership from prose.
+
+The report is advisory and never writes back. Exit 0 means no recorded review triggers (unknowns may remain), 1 means review items exist, 2 means invocation or scan failure, including no task-packs. None certifies delivery.
+
+JSON schema version 1 exposes `packs` (progress, validity, criteria and references), `consumers` (reverse edges), `checks` (matched, unknown or review), `findings` (direct reasons and propagation), `review` (affected pack paths) and `summary`. Call `check_project_state(project_docs_root: Path)` for the same data in Python. Use `schema_version` to distinguish future contracts. Acceptance decisions and baseline selection remain explicit human or agent steps.
 
 ## Structured Template Rule
 

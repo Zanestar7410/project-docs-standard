@@ -23,6 +23,9 @@
 - [ ] every active workflow `current-state.md` includes `Last Updated`
 - [ ] every active workflow `current-state.md` includes `Owner`
 - [ ] active task-packs include `Next Actions`
+- [ ] where used, `Depends On` and `Verified By` point to direct inputs and actual checks
+- [ ] `Validity: needs-review` leaves progress intact and links from workflow `Next Actions`
+- [ ] where applicable, acceptance evidence covers the selected version and required independent checks
 
 ## Hygiene
 

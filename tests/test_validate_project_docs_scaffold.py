@@ -41,6 +41,60 @@ class ValidateProjectDocsScaffoldTests(unittest.TestCase):
         handoff_path = SCAFFOLD_ROOT / "07-worked-example" / "example-handoff.md"
         self.assertTrue(handoff_path.exists())
 
+    def test_restart_route_reads_review_reminders_before_task_pack(self) -> None:
+        paths = SCAFFOLD_ROOT / "00-system-overview" / "reading-paths.md"
+        route = paths.read_text(encoding="utf-8").split("### If you need to resume task-pack")[1]
+        self.assertLess(route.index("current-state.md"), route.index("task-packs/"))
+
+    def test_task_pack_reference_format(self) -> None:
+        template = SCAFFOLD_ROOT / "01-workflow-template" / "task-packs" / "example-task-pack.md"
+        example = SCAFFOLD_ROOT / "07-worked-example" / "task-packs" / "example-bugfix-cluster.md"
+        for path in (template, example):
+            with self.subTest(path=path):
+                text = path.read_text(encoding="utf-8")
+                self.assertIn("## Depends On\n\n- Ref: ", text)
+                self.assertIn("## Verified By\n\n- Ref: ", text)
+                self.assertIn("\n  Method: ", text)
+                self.assertIn("\n  Result: ", text)
+        template_text = template.read_text(encoding="utf-8")
+        self.assertIn("## Acceptance Criteria\n", template_text)
+        verification = template_text.split("## Verified By")[1].split("\n## ")[0]
+        for field in ("Revision", "Target", "Target Revision"):
+            self.assertIn(f"\n  {field}: ", verification)
+
+    def test_worked_example_links_pending_review_and_uses_resolvable_refs(self) -> None:
+        workflow = SCAFFOLD_ROOT / "07-worked-example"
+        pack = workflow / "task-packs" / "example-bugfix-cluster.md"
+        text = pack.read_text(encoding="utf-8")
+        self.assertIn("- Status: completed\n", text)
+        self.assertIn("- Validity: needs-review\n", text)
+        self.assertIn("  Target: project-docs/README.md\n", text)
+        self.assertIn("\n  Result: pass\n", text)
+        state = (workflow / "current-state.md").read_text(encoding="utf-8")
+        actions = state.split("## Next Actions")[1].split("\n## ")[0]
+        self.assertIn(f"](task-packs/{pack.name})", actions)
+        for line in text.splitlines():
+            if line.startswith("- Ref: "):
+                path, _, entry = line.removeprefix("- Ref: ").partition("#")
+                target = SCAFFOLD_ROOT.parent / path
+                self.assertTrue(target.is_file(), path)
+                if entry:
+                    self.assertIn(f"### {entry}", target.read_text(encoding="utf-8").splitlines())
+
+    def test_review_instructions_precede_default_reading_route(self) -> None:
+        entry = (SCAFFOLD_ROOT / "README.md").read_text(encoding="utf-8")
+        before_route = entry.split("1. `project-docs/00-system-overview/reading-paths.md`")[0]
+        self.assertIn("Record expectations before opening the candidate", before_route)
+
+    def test_comparison_fields_match_standard(self) -> None:
+        state = SCAFFOLD_ROOT / "01-workflow-template" / "current-state.md"
+        facts = state.read_text(encoding="utf-8").split("## Stable Facts")[1].split("\n## ")[0]
+        standard = SCRIPT_PATH.parents[1] / "standards" / "project-docs-standard.md"
+        rules = standard.read_text(encoding="utf-8")
+        for field in ("Accepted Baseline", "Current Candidate", "Selection Criterion"):
+            self.assertIn(field, facts)
+            self.assertIn(f"- {field}: ", rules)
+
     def test_flags_unrenamed_template_and_placeholder_content(self) -> None:
         module = load_module()
         with tempfile.TemporaryDirectory() as td:

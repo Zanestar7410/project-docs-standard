@@ -146,6 +146,15 @@ It must include at least:
 
 The default reading path must include workflow `current-state.md`.
 
+## Reviewing reusable results
+
+- Keep the scaffold README's review instructions in the target docs. Use the standard's optional `## Depends On` and `## Verified By` records for reusable results as you touch them. Skip historical backfill and never invent revisions or checks.
+- During the controller pass and before delivery, check relevant inputs and evidence. Trace changed inputs or withdrawn evidence through affected task-packs only.
+- When task-packs exist, run `python -X utf8 -B "<STANDARD_PACKAGE_PATH>/scripts/check_project_state.py" "<TARGET_PROJECT_ROOT>/project-docs"` after adoption or significant changes. Keep the actual checker location available in the target README. Separate review items (exit 1), scan errors (exit 2) and unknown checks (possible even on exit 0). Never refresh revisions without verifying the content.
+- Preserve progress in `Status`. Add `Validity: needs-review` for unresolved impact and link the pack under workflow `Next Actions`. Report open reviews separately from structural validation and clear them only after verification.
+- Where relevant, preserve `Acceptance Criteria`, bind evidence to `Target` and `Target Revision`, and keep the baseline separate from candidates in `Stable Facts` until selection.
+- For required independent review after submission and before acceptance, have an unexposed reviewer record expectations from original inputs before seeing the candidate. Then compare the checked version and link the findings. Label self-checks accurately.
+
 ## Migration rules
 
 If the project already has partial materials such as:
@@ -357,6 +366,15 @@ Task-pack 应当是 **有边界的交付单元**。
 - 可选 `Next Review`
 
 默认阅读路径必须包含 workflow 的 `current-state.md`。
+
+## 复核可复用的成果
+
+- 在目标文档中保留脚手架 README 的复核说明。处理可复用成果时，按标准选用 `## Depends On` 和 `## Verified By` 记录。无需批量回填历史任务，不得编造版本或检查结果。
+- 在 controller pass 和交付前检查相关输入与证据。输入变化或证据撤回时，只沿受影响的 task-pack 追踪下游。
+- 已有任务包时，在接入或重要变更后运行 `python -X utf8 -B "<STANDARD_PACKAGE_PATH>/scripts/check_project_state.py" "<TARGET_PROJECT_ROOT>/project-docs"`。在目标 README 中保留可用的脚本位置。分别汇报复核项（退出码 1）、扫描异常（退出码 2）和无法核实的记录（即使退出码为 0 也可能存在）。核实内容后才能更新版本。
+- 保留 `Status` 中的进度，影响未查清时添加 `Validity: needs-review`，并在 workflow 的 `Next Actions` 中链接。将未解决的复核事项与结构校验结果分开汇报，核实后再解除复核。
+- 按需保留 `Acceptance Criteria`，用 `Target` 和 `Target Revision` 标明证据覆盖的成果及版本。选定方案前，在 `Stable Facts` 中分开记录基线与候选。
+- 需要独立审查时，在提交后、验收前，让未看过候选成果的审查者先根据原始输入记录预期，再查看指定版本、对照并链接审查结果。自检应如实标注。
 
 ## 迁移规则
 

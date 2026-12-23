@@ -78,6 +78,16 @@ python scripts/validate_project_docs_scaffold.py /path/to/target/project-docs
 - 原始 scaffold 在未实例化前应当校验失败
 - 实例化并清理完成后的 `project-docs/` 应当校验通过
 
+## 检查已登记的依赖
+
+项目已有任务包时，在接手、重要变更后和交付前，从标准包运行只读检查。使用 Python 3.10+ 标准库，仅比对 Git 版本时需要本地 Git。
+
+```bash
+python -X utf8 -B scripts/check_project_state.py /path/to/target/project-docs
+```
+
+追加 `--format json` 可获取带版本号的报告和当前 SHA-256 指纹。默认跳过保留的 `07-worked-example` 示例目录，演练时可追加 `--include-example`。退出码 0 表示未发现复核触发项，1 表示有待复核项，2 表示调用或扫描异常。即使为 0，也要单独检查无法核实的记录。详见[字段与适用范围](standards/project-docs-standard.md#read-only-state-checks)。
+
 ## 给新线程的执行型 Prompt
 
 如果你希望让另一个项目中的新 Codex/Claude 线程直接按本标准创建项目文档，请使用：

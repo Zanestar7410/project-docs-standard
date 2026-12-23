@@ -83,6 +83,7 @@ Before doing either, a new thread may first perform a lightweight controller pas
 - read `AGENTS.md`
 - read `project-docs/`
 - inspect key code and outputs
+- check relevant task-pack references and unresolved reviews
 - decide whether to execute directly or split work further
 
 Do not wait until the project is "done." This system is designed for active projects.
@@ -156,6 +157,34 @@ Write:
 - current status
 - relevant files
 - what is still blocked
+
+For a reusable result, use the [task-pack reference format](project-docs-standard.md#task-pack-reference-format).
+Record only direct inputs and actual checks. Omit unused sections. Update the record when the result or its basis changes.
+
+- At planning, capture hard requirements in `Acceptance Criteria` when scope alone leaves room for ambiguity.
+- During experiments, keep the baseline and candidate separate in `Stable Facts` until the agreed comparison is complete.
+- After submission, if independent review is required, route the reviewer directly to original inputs. Record expectations before revealing the candidate, then compare and link the review. Keep routine self-checks lightweight.
+- At acceptance, check the exact `Target` and `Target Revision` covered by each report. A report's own revision identifies only the evidence.
+- On reopening a completed result, keep `Status: completed` and add `Validity: needs-review` until the issue is resolved.
+
+For example, an abstract that says "Group A did better" depends on Table 2 even without a number.
+If the table changes, check whether the comparison still holds for the stated population.
+If only the review is withdrawn, seek replacement evidence. Recompute the table only if its own validity is in doubt.
+Keep the last checked revision until review finishes.
+
+In `current-state.md`, use one temporary `Next Actions` item such as
+`- [Review] [Abstract](task-packs/abstract.md) — check the comparison population.`
+Keep the evidence and reasoning in the pack. Remove the reminder after resolution.
+
+When the [state checker](project-docs-standard.md#read-only-state-checks) is available, run it on restart, after material changes and before delivery. Read direct findings first, then trace downstream references. Check unknowns against original sources. Record only unresolved issues in canonical docs. Do not copy the report into every pack.
+
+For example, if one run produces two charts and only chart A depends on a calibration file, add the following to the producer's `Depends On` section. A consumer of chart B should cite chart B directly. Omit `For` for shared inputs.
+
+```markdown
+- Ref: inputs/calibration.csv
+  Revision: git:4bc72ea
+  For: charts/a.svg
+```
 
 ## What Not To Preserve
 
